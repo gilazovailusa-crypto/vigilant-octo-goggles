@@ -1,0 +1,1280 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#061a1f">
+  <title>Кибер-квест: поймай обман</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #05161c;
+      --panel: rgba(10, 40, 48, .9);
+      --panel-2: rgba(14, 52, 60, .85);
+      --cyan: #1fe0c8;
+      --teal: #0fb89a;
+      --green: #2ee6a0;
+      --violet: #7c5cff;
+      --text: #eafff9;
+      --muted: #9fc9c2;
+      --red: #ff7a8a;
+      --line: rgba(120, 220, 200, .22);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; color: var(--text);
+      font: 16px/1.5 system-ui, -apple-system, "Segoe UI", sans-serif;
+      background:
+        radial-gradient(ellipse at 12% 0%, #0b3a44 0, transparent 40%),
+        radial-gradient(ellipse at 88% 15%, #123a2e 0, transparent 38%),
+        linear-gradient(155deg, #05161c, #07242c 55%, #06201e);
+    }
+    button, input { font: inherit; }
+    button { color: inherit; }
+    .wrap { width: min(1180px, 100% - 32px); margin: auto; padding: 28px 0 48px; }
+    .hero { text-align: center; padding: 30px 12px 22px; }
+    .logo { font-size: clamp(2.2rem, 7vw, 4.5rem); font-weight: 900; line-height: 1.05; letter-spacing: -.04em; }
+    .logo span { color: var(--cyan); text-shadow: 0 0 24px #1fe0c880; }
+    .subtitle { max-width: 720px; margin: 16px auto 0; color: var(--muted); font-size: 1.08rem; }
+    .warning {
+      margin: 18px auto 22px; max-width: 1000px; padding: 12px 16px;
+      background: #0a3230; border: 1px solid #2ee6a066; border-radius: 14px;
+      color: #d6ffe9; text-align: center;
+    }
+    .group-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 18px; }
+    .group-card {
+      display: flex; align-items: center; gap: 18px; min-height: 175px; padding: 24px;
+      text-align: left; cursor: pointer; border: 1px solid #1fe0c888; border-radius: 22px;
+      background: linear-gradient(135deg, #0a323a, #0b2a2e 60%, #082423);
+      box-shadow: 0 10px 40px #03101488, inset 0 0 26px #1fe0c812;
+      transition: transform .18s, border-color .18s;
+    }
+    .group-card:nth-child(2) { border-color: #2ee6a088; background: linear-gradient(135deg,#0c3a2e,#0a2c2a 75%); }
+    .group-card:hover { transform: translateY(-3px); border-color: var(--cyan); }
+    .group-icon { font-size: 3.7rem; }
+    .group-card h2 { margin: 0 0 6px; font-size: 1.35rem; }
+    .group-card p { margin: 0; color: var(--muted); }
+    .shell {
+      border: 1px solid #1fe0c866; border-radius: 22px; padding: 20px;
+      background: linear-gradient(145deg, #0a2a32ee, #082228ee);
+      box-shadow: 0 18px 55px #020c1088;
+    }
+    .topline { display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap; }
+    .topline h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.65rem); }
+    .tools { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .score-chip {
+      padding: 8px 14px; border-radius: 12px;
+      background: linear-gradient(135deg, #0b573f, #0e6b4d);
+      border: 1px solid #2ee6a0; font-weight: 800; white-space: nowrap;
+    }
+    .btn {
+      border: 0; border-radius: 12px; padding: 10px 16px; cursor: pointer;
+      background: linear-gradient(135deg, #0fb89a, #0a8f7a); font-weight: 750;
+      box-shadow: 0 5px 18px #0fb89a40;
+    }
+    .btn.secondary { background: #123a3e; box-shadow: none; border: 1px solid var(--line); }
+    .btn.purple { background: linear-gradient(135deg, #7c5cff, #5a3fd6); }
+    .btn:hover { filter: brightness(1.13); }
+    .btn:disabled { opacity: .45; cursor: not-allowed; filter: none; }
+    .btn:focus-visible, .group-card:focus-visible, input:focus-visible { outline: 3px solid #fff; outline-offset: 3px; }
+    .progress-meta { display: flex; justify-content: space-between; margin: 22px 0 8px; color: var(--muted); font-size: .92rem; }
+    .progress { height: 10px; overflow: hidden; border-radius: 20px; background: #062026; border: 1px solid var(--line); }
+    .progress > div { height: 100%; width: 0; border-radius: inherit; background: linear-gradient(90deg, var(--cyan), var(--green)); transition: width .3s; }
+    .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 10px; margin: 18px 0 24px; }
+    .step-dot { text-align: center; color: #7fb5ad; font-size: .8rem; }
+    .step-dot b { display: grid; place-items: center; margin: 0 auto 5px; width: 30px; height: 30px; border-radius: 50%; background: #0b2c33; border: 1px solid #3f7a75; }
+    .step-dot.active { color: #fff; }
+    .step-dot.active b { background: #0fb89a; border-color: #7fffe6; box-shadow: 0 0 20px #1fe0c877; }
+    .step-dot.done b { background: #13a876; border-color: #6fffc5; }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .82fr); gap: 18px; }
+    .panel { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 18px; }
+    .panel h3 { margin: 0 0 12px; font-size: 1.18rem; }
+
+    /* === Экран теории === */
+    .theory-screen {
+      border: 1px solid #1fe0c866; border-radius: 22px; padding: 24px;
+      background: linear-gradient(145deg, #0a2a32ee, #082228ee);
+      box-shadow: 0 18px 55px #020c1088;
+      max-width: 980px; margin: 0 auto;
+    }
+    .theory-screen h2 { margin: 0 0 6px; font-size: clamp(1.3rem, 3vw, 1.8rem); }
+    .theory-screen .lead { color: var(--muted); margin: 0 0 18px; }
+    .theory-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+    .theory-card {
+      background: #0c3238; border: 1px solid var(--line); border-radius: 16px; padding: 16px;
+    }
+    .theory-card h3 { margin: 0 0 8px; font-size: 1.05rem; display: flex; align-items: center; gap: 8px; }
+    .theory-card .t-icon { font-size: 1.5rem; }
+    .theory-card p { margin: 0 0 8px; color: var(--muted); font-size: .94rem; }
+    .theory-card ul { margin: 0; padding-left: 18px; color: var(--muted); font-size: .94rem; }
+    .theory-card li { margin-bottom: 4px; }
+    .theory-signs { display: grid; gap: 8px; margin-top: 16px; }
+    .theory-sign {
+      display: flex; gap: 10px; align-items: flex-start;
+      padding: 10px 12px; border-radius: 12px;
+      background: #0c3238; border: 1px solid var(--line);
+      font-size: .94rem;
+    }
+    .theory-sign .s-emoji { font-size: 1.3rem; flex: 0 0 auto; }
+    .theory-actions { display: flex; justify-content: flex-end; margin-top: 20px; gap: 10px; }
+
+    .hero-helper {
+      display: flex; gap: 14px; align-items: flex-start;
+      margin: 14px 0; padding: 14px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, #0c3a3e, #0a2a2a);
+      border: 2px solid #1fe0c877;
+      position: relative;
+    }
+    .hero-helper .char {
+      flex: 0 0 auto; width: 78px; height: 78px;
+      border-radius: 50%;
+      display: grid; place-items: center;
+      font-size: 2.6rem;
+      background: radial-gradient(circle at 35% 30%, #2ee6a0, #0a6b55);
+      border: 3px solid #eafff9;
+      box-shadow: 0 0 0 3px #0fb89a, 0 6px 18px #00000066;
+      transform: rotate(-6deg);
+    }
+    .hero-helper .char.cat { background: radial-gradient(circle at 35% 30%, #1fe0c8, #0a5f6b); }
+    .hero-helper .bubble {
+      position: relative;
+      flex: 1;
+      padding: 12px 14px;
+      border-radius: 14px;
+      background: #eafff9;
+      color: #06222a;
+      font-weight: 650;
+      font-size: .96rem;
+      line-height: 1.45;
+      box-shadow: 0 6px 18px #00000044;
+    }
+    .hero-helper .bubble::before {
+      content: "";
+      position: absolute; left: -10px; top: 22px;
+      width: 0; height: 0;
+      border-top: 10px solid transparent;
+      border-bottom: 10px solid transparent;
+      border-right: 12px solid #eafff9;
+    }
+    .hero-helper .bubble .char-name {
+      display: block; font-weight: 900; color: #0a6b55; margin-bottom: 2px;
+    }
+
+    .messenger {
+      display: grid; grid-template-columns: minmax(0, 1fr) minmax(290px, .82fr); gap: 18px;
+      align-items: start;
+    }
+    .chat-screen {
+      border-radius: 20px; overflow: hidden;
+      border: 1px solid #1fe0c866;
+      background: #061e24;
+      box-shadow: 0 14px 40px #020c1088;
+      min-height: 420px;
+      display: flex; flex-direction: column;
+    }
+    .chat-screen-head {
+      display: flex; align-items: center; gap: 10px;
+      padding: 12px 14px;
+      background: #0a2c33;
+      border-bottom: 1px solid var(--line);
+    }
+    .chat-screen-head .avatar {
+      width: 42px; height: 42px; border-radius: 50%;
+      display: grid; place-items: center; font-size: 1.5rem;
+      background: linear-gradient(135deg, #0b4a52, #0a3a40);
+      border: 2px solid #1fe0c8;
+    }
+    .chat-screen-head .avatar.telegram { background: linear-gradient(135deg, #0fb89a, #0a8f7a); border-color: #7fffe6; }
+    .chat-screen-head .avatar.roblox { background: linear-gradient(135deg, #b91c1c, #7f1d1d); border-color: #ff8787; }
+    .chat-screen-head .avatar.school { background: linear-gradient(135deg, #0ca678, #087f5b); border-color: #63e6be; }
+    .chat-screen-head .meta { min-width: 0; }
+    .chat-screen-head .name { font-weight: 800; }
+    .chat-screen-head .status { color: var(--muted); font-size: .8rem; }
+    .chat-feed {
+      flex: 1; padding: 16px; display: flex; flex-direction: column; gap: 14px;
+      min-height: 280px;
+    }
+    .msg-row {
+      display: flex; gap: 10px; align-items: flex-end;
+      animation: msgIn .35s ease both;
+    }
+    .msg-row .msg-avatar {
+      width: 34px; height: 34px; flex: 0 0 auto;
+      border-radius: 50%; display: grid; place-items: center; font-size: 1.1rem;
+      background: linear-gradient(135deg, #0b4a52, #0a3a40);
+      border: 2px solid #1fe0c8;
+    }
+    .msg-row .msg-avatar.telegram { background: linear-gradient(135deg, #0fb89a, #0a8f7a); border-color: #7fffe6; }
+    .msg-row .msg-avatar.roblox { background: linear-gradient(135deg, #b91c1c, #7f1d1d); border-color: #ff8787; }
+    .msg-row .msg-avatar.school { background: linear-gradient(135deg, #0ca678, #087f5b); border-color: #63e6be; }
+    .msg-bubble {
+      max-width: 85%;
+      padding: 10px 13px;
+      border-radius: 15px 15px 15px 4px;
+      background: #0d3a40;
+      border: 1px solid #1f6b66;
+      font-size: .95rem; line-height: 1.45;
+    }
+    .msg-bubble .sender { font-weight: 800; display: block; margin-bottom: 2px; }
+    .msg-bubble .time { display: block; margin-top: 5px; color: #7fb5ad; font-size: .72rem; text-align: right; }
+    .msg-bubble .link-preview {
+      display: flex; gap: 8px; align-items: center;
+      margin-top: 8px; padding: 8px; border-radius: 10px;
+      background: #062026; border: 1px solid #1f6b66;
+    }
+    .msg-bubble .link-preview .lp-icon { font-size: 1.4rem; }
+    .msg-bubble .link-preview .lp-url { color: #7fffe6; font-size: .8rem; word-break: break-all; }
+    .msg-bubble .link-preview .lp-title { font-weight: 700; font-size: .85rem; }
+    .msg-bubble .urgent { color: #ffb3c1; font-weight: 700; }
+    .msg-bubble .prize { color: #ffe066; font-weight: 800; }
+    .msg-bubble .code-chip {
+      display: inline-block; margin-top: 6px; padding: 2px 8px; border-radius: 8px;
+      background: #062026; border: 1px dashed #7fffe6;
+      font-family: ui-monospace, monospace; font-size: .85rem;
+    }
+    @keyframes msgIn {
+      from { opacity: 0; transform: translateX(-18px); }
+      to { opacity: 1; transform: translateX(0); }
+    }
+    .chat-continue {
+      padding: 12px 16px; border-top: 1px solid var(--line);
+      background: #07262c; display: flex; justify-content: center;
+    }
+    .chat-continue .btn { min-width: 180px; }
+    .task-side { display: grid; gap: 14px; }
+    .task-side .panel { animation: msgIn .35s ease both; }
+
+    .options { display: grid; gap: 9px; margin: 12px 0; }
+    .option {
+      display: flex; gap: 10px; align-items: flex-start; padding: 10px 12px;
+      border-radius: 11px; background: #0c3238; border: 1px solid var(--line); cursor: pointer;
+    }
+    .option input { margin-top: 5px; accent-color: #1fe0c8; }
+    .feedback { display: none; margin-top: 12px; padding: 12px 14px; border-radius: 12px; }
+    .feedback.good { display: block; background: #0b573f; border: 1px solid #2ee6a0; color: #d6ffef; }
+    .feedback.bad { display: block; background: #60263a; border: 1px solid #ff7a8a; color: #ffe0e7; }
+    .answer-box { margin-top: 18px; padding-top: 16px; border-top: 1px solid var(--line); }
+    .answer-box p { margin: 0 0 8px; font-weight: 700; }
+    .answer-row { display: flex; gap: 8px; }
+    .answer-row input { width: 100%; min-width: 0; padding: 10px 12px; border-radius: 10px; border: 1px solid #2f8a82; color: #fff; background: #062026; }
+    .memo { display: grid; gap: 10px; padding: 0; list-style: none; counter-reset: rules; }
+    .memo li { counter-increment: rules; padding: 12px 14px 12px 48px; position: relative; background: #0c3238; border: 1px solid var(--line); border-radius: 12px; text-align: left; }
+    .memo li::before { content: counter(rules); position: absolute; left: 12px; top: 9px; width: 27px; height: 27px; display: grid; place-items: center; border-radius: 50%; background: #0fb89a; font-weight: 800; }
+    .nav { display: flex; justify-content: space-between; gap: 12px; margin-top: 20px; }
+    .hidden { display: none !important; }
+    .small { color: var(--muted); font-size: .94rem; }
+    footer { text-align: center; margin-top: 18px; color: #6f9a94; font-size: .85rem; }
+
+    .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+    .result-card { background: var(--panel); border: 1px solid var(--line); border-radius: 17px; padding: 18px; }
+    .result-big { font-size: 2.6rem; font-weight: 900; color: var(--cyan); text-align: center; }
+    .result-label { text-align: center; color: var(--muted); margin-bottom: 12px; }
+    .result-list { display: grid; gap: 8px; }
+    .result-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 10px; background: #0c3238; border-radius: 10px; font-size: .93rem; }
+    .result-row b { color: var(--green); white-space: nowrap; }
+    .cert-form { display: grid; gap: 10px; }
+    .cert-form input { padding: 10px 12px; border-radius: 10px; border: 1px solid #2f8a82; color: #fff; background: #062026; width: 100%; }
+    .cert-preview { margin-top: 12px; border-radius: 12px; overflow: hidden; border: 1px solid var(--line); }
+    .cert-preview canvas { display: block; width: 100%; height: auto; }
+    .complete { text-align: center; padding: 12px; }
+    .complete .big { font-size: 3.5rem; }
+
+    .bonus-game { margin-top: 18px; }
+    .bonus-card {
+      padding: 20px; border-radius: 16px;
+      background: linear-gradient(135deg, #0c3a3e, #0a2a2a);
+      border: 2px solid #1fe0c877;
+      text-align: center;
+    }
+    .bonus-card .bonus-msg {
+      margin: 14px 0; padding: 14px;
+      border-radius: 12px; background: #0d3a40; border: 1px solid #1f6b66;
+      font-size: 1rem; line-height: 1.45; text-align: left;
+    }
+    .bonus-actions { display: flex; gap: 12px; justify-content: center; flex-wrap: wrap; }
+    .bonus-actions .btn { min-width: 160px; }
+    .bonus-actions .btn.phish { background: linear-gradient(135deg, #b91c1c, #7f1d1d); }
+    .bonus-actions .btn.safe { background: linear-gradient(135deg, #0fb89a, #0a8f7a); }
+    .bonus-progress { color: var(--muted); font-size: .9rem; margin-bottom: 8px; }
+    .bonus-result { margin-top: 14px; font-weight: 750; }
+
+    @media (max-width: 860px) {
+      .group-grid, .content-grid, .results-grid, .messenger, .theory-grid { grid-template-columns: 1fr; }
+      .group-card { min-height: 135px; padding: 18px; }
+      .shell { padding: 14px; }
+      .panel { padding: 14px; }
+      .answer-row { flex-direction: column; }
+      .steps { grid-template-columns: repeat(3, 1fr); }
+      .hero-helper .char { width: 60px; height: 60px; font-size: 2rem; }
+      .theory-screen { padding: 16px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
+  </style>
+</head>
+<body>
+  <main class="wrap">
+    <header class="hero">
+      <div class="logo">Кибер-квест:<br><span>поймай обман</span></div>
+      <p class="subtitle">В школьном чате, Roblox и Telegram появились подозрительные сообщения. Сможешь распознать фишинг и помочь одноклассникам?</p>
+    </header>
+
+    <div class="warning" role="note">⚠️ Это учебная симуляция. Никогда не вводи настоящие пароли, коды или данные карты.</div>
+
+    <!-- === Экран теории === -->
+    <section id="theory" aria-label="Краткая теория">
+      <div class="theory-screen">
+        <h2>📚 Коротко о главном</h2>
+        <p class="lead">Прежде чем начать квест, запомни несколько важных правил. Они помогут распознать обман в чатах, играх и мессенджерах.</p>
+
+        <div class="theory-grid">
+          <div class="theory-card">
+            <h3><span class="t-icon">🎣</span> Что такое фишинг?</h3>
+            <p>Фишинг — это попытка выманить у тебя пароль, код из SMS или данные карты с помощью поддельных сообщений и ссылок. Мошенники маскируются под друзей, учителей, службу поддержки или игровых администраторов.</p>
+          </div>
+          <div class="theory-card">
+            <h3><span class="t-icon">🧠</span> Что такое социальная инженерия?</h3>
+            <p>Это давление на человека: срочность, угроза блокировки, обещание приза или просьба «сохранить секрет». Цель — заставить тебя действовать быстро и не думая.</p>
+          </div>
+        </div>
+
+        <div class="theory-signs">
+          <div class="theory-sign"><span class="s-emoji">🎁</span><div><b>Обещание бесплатного бонуса или выгоды.</b> «10 000 Robux бесплатно», «1000 рублей за голос» — частая приманка.</div></div>
+          <div class="theory-sign"><span class="s-emoji">🔑</span><div><b>Просьба сообщить пароль, SMS-код или данные карты.</b> Настоящие сервисы никогда не просят код из SMS в переписке.</div></div>
+          <div class="theory-sign"><span class="s-emoji">🔗</span><div><b>Ссылка на посторонний сайт.</b> Адрес может выглядеть похоже на настоящий, но отличаться одной буквой.</div></div>
+          <div class="theory-sign"><span class="s-emoji">⏳</span><div><b>Срочность и давление.</b> «Только сейчас», «аккаунт заблокируют через час» — повод остановиться и проверить.</div></div>
+          <div class="theory-sign"><span class="s-emoji">🛡️</span><div><b>Что делать.</b> Не переходить по ссылке, не вводить данные, не пересылать сообщение, показать взрослому или учителю и проверить отправителя через официальный канал.</div></div>
+        </div>
+
+        <div class="theory-actions">
+          <button class="btn" onclick="goToGroupChoice()">Далее →</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- === Выбор группы === -->
+    <section id="home" class="hidden" aria-label="Выбор сценария">
+      <div class="group-grid">
+        <button class="group-card" onclick="startGame(0)">
+          <div class="group-icon" aria-hidden="true">🕵️</div>
+          <div><h2>Группа 1 — Кибер-детектив</h2><p>С напарником Кибер-Котом расследуй подозрительные сообщения.</p></div>
+        </button>
+        <button class="group-card" onclick="startGame(1)">
+          <div class="group-icon" aria-hidden="true">🛡️</div>
+          <div><h2>Группа 2 — Защитник класса</h2><p>Со Щитом-Ёжиком помоги классу безопасно отреагировать на угрозу.</p></div>
+        </button>
+      </div>
+    </section>
+
+    <section id="game" class="shell hidden" aria-live="polite">
+      <div class="topline">
+        <h2 id="groupTitle"></h2>
+        <div class="tools">
+          <span class="score-chip" id="scoreChip">🪙 0 / 100 баллов</span>
+          <button class="btn secondary" onclick="goHome()">⌂ Выбор группы</button>
+          <button class="btn purple" onclick="restart()">↻ Начать заново</button>
+        </div>
+      </div>
+      <div class="progress-meta"><span id="stageLabel"></span><span id="progressLabel"></span></div>
+      <div class="progress" aria-label="Прогресс прохождения"><div id="progressBar"></div></div>
+      <div class="steps" id="steps"></div>
+      <div id="stageContent"></div>
+      <div class="nav">
+        <button class="btn secondary" id="backBtn" onclick="goStage(-1)">← Назад</button>
+        <button class="btn" id="nextBtn" onclick="goStage(1)" disabled>Далее →</button>
+      </div>
+    </section>
+    <footer>Квест помогает потренироваться распознавать фишинг и социальную инженерию.</footer>
+  </main>
+
+<script>
+const stages = [
+  ["Сообщения 1", "Сообщения 2", "Финальная проверка", "Бонус-игра", "Результаты"],
+  ["Сообщения 1", "Сообщения 2", "Финальная проверка", "Бонус-игра", "Результаты"]
+];
+
+const detectiveSignals = [
+  "Обещание бесплатного бонуса или выгоды",
+  "Просьба сообщить пароль, SMS-код или данные карты",
+  "Ссылка на посторонний сайт",
+  "Срочность: «только сейчас», таймер или давление"
+];
+
+const actionsNoLinkSafe = [
+  "Проверить отправителя другим способом или через официальный канал",
+  "Не пересылать подозрительное сообщение другим",
+  "Сообщить учителю или взрослому"
+];
+const actionsNoLinkUnsafe = [
+  "Ввести пароль или код, чтобы проверить сообщение",
+  "Срочно переслать сообщение всему классу"
+];
+
+const groupSafeActions = [
+  "Проверить отправителя другим способом или через официальный канал",
+  "Не открывать ссылку и не вводить данные",
+  "Не пересылать подозрительное сообщение другим",
+  "Сообщить учителю или взрослому"
+];
+const groupUnsafeActions = [
+  "Ввести пароль или код, чтобы проверить сообщение",
+  "Срочно переслать ссылку всему классу"
+];
+
+const memoRules = [
+  "Не вводи пароль и данные карты по ссылке из игры, чата или личного сообщения.",
+  "Никому не сообщай код из SMS — даже «админу» или «сотруднику школы».",
+  "Проверяй адрес сайта через официальный источник, а не по ссылке из сообщения.",
+  "Сначала покажи подозрительное сообщение взрослому или учителю.",
+  "Помни: обещание бесплатных бонусов и призов часто используют как приманку."
+];
+
+const finalQuestionsByGroup = {
+  0: [
+    {
+      q: "В игровом чате незнакомец пишет: «Дай код из SMS — разблокирую аккаунт». Что делать?",
+      options: [
+        "Отправить код, чтобы быстрее разблокировать",
+        "Не отправлять код и сообщить взрослому",
+        "Попросить у него пароль для проверки"
+      ],
+      correct: 1
+    },
+    {
+      q: "В школьном чате ссылка: «Проголосуй за класс, введи данные карты». Что это?",
+      options: [
+        "Безопасно, ведь ссылка в знакомом чате",
+        "Фишинг: ссылка и запрос данных карты — признак обмана",
+        "Нужно переслать всем, чтобы класс выиграл"
+      ],
+      correct: 1
+    },
+    {
+      q: "Сообщение торопит: «Только сейчас! Аккаунт заблокируют через час». Это…",
+      options: [
+        "Обычное напоминание",
+        "Признак социальной инженерии — давление и срочность",
+        "Повод ввести пароль для проверки"
+      ],
+      correct: 1
+    }
+  ],
+  1: [
+    {
+      q: "«Завуч» из нового аккаунта просит прислать код из SMS. Что делать?",
+      options: [
+        "Прислать код — это же завуч",
+        "Не присылать код и сообщить настоящему учителю или взрослому",
+        "Спросить у «завуча» пароль для проверки"
+      ],
+      correct: 1
+    },
+    {
+      q: "Аккаунт одноклассника рассылает ссылку «Введи логин и пароль, чтобы проголосовать». Что это?",
+      options: [
+        "Безопасно, ведь это аккаунт друга",
+        "Возможно, аккаунт взломан: ссылку не открывать, проверить по другому каналу",
+        "Нужно переслать ссылку всему классу"
+      ],
+      correct: 1
+    },
+    {
+      q: "В чате пишут: «Срочно перешли сообщение всем, иначе класс проиграет». Это…",
+      options: [
+        "Обычная просьба",
+        "Давление и срочность — признак социальной инженерии",
+        "Повод ввести данные для проверки"
+      ],
+      correct: 1
+    }
+  ]
+};
+
+const bonusItemsByGroup = {
+  0: [
+    { text: "«Поздравляем! Ты выиграл iPhone! Введи данные карты для получения приза»", phish: true },
+    { text: "«Привет! Это Маша из 9Б. Завтра контрольная по алгебре, не забудь»", phish: false },
+    { text: "«Служба поддержки: аккаунт заблокирован. Срочно отправь код из SMS»", phish: true },
+    { text: "«Мама, я на тренировке, буду через час»", phish: false },
+    { text: "«Бесплатные Robux! Перейди по ссылке и введи логин с паролем»", phish: true },
+    { text: "«Учитель: завтра классный час в 14:00, не опаздывайте»", phish: false }
+  ],
+  1: [
+    { text: "«Завуч: срочно проголосуйте за класс по ссылке и отправьте код из SMS»", phish: true },
+    { text: "«Дима: помогите классу выиграть, введите данные на сайте»", phish: true },
+    { text: "«Классный руководитель: завтра экскурсия, сбор у школы в 9:00»", phish: false },
+    { text: "«Незнакомец: привет, я из службы поддержки, назови код из SMS»", phish: true },
+    { text: "«Одноклассница: скинь, пожалуйста, домашку по геометрии»", phish: false },
+    { text: "«Родитель: купи хлеб по дороге домой»", phish: false }
+  ]
+};
+
+const characters = {
+  0: {
+    name: "Кибер-Кот",
+    emoji: "🐱",
+    cls: "cat",
+    intro: "Привет! Я Кибер-Кот, твой напарник-детектив. Сейчас придут подозрительные сообщения — читай внимательно и ищи признаки обмана. Я подскажу, когда придёт время задания!",
+    task1: "Ну что, детектив, все сообщения прочитаны? Теперь найди признаки обмана и напиши вывод. За это дам до 20 баллов!",
+    task2: "Отлично! Следующее сообщение — от фальшивого админа. Выбери, что с ним делать. Ещё 20 баллов в копилку!",
+    final: "Ты дошёл до финальной проверки! Ответь на 3 вопроса и получи до 60 баллов. Итого максимум — 100!",
+    bonus: "А теперь бонус-игра «Поймай фишинг»! Я буду показывать сообщения, а ты угадывай: фишинг или безопасно. За каждый правильный ответ — 5 бонусных баллов!"
+  },
+  1: {
+    name: "Щит-Ёжик",
+    emoji: "🦔",
+    cls: "",
+    intro: "Привет! Я Щит-Ёжик, защитник класса. Сейчас увидишь тревожное сообщение из школьного чата. Прочитай его и будь готов выбрать безопасные действия!",
+    task1: "Сообщение прочитано? Теперь отметь только безопасные действия и напиши вывод. За правильный выбор — 20 баллов!",
+    task2: "А вот и второе сообщение — от одноклассника. Выбери, как правильно ответить и что делать, если аккаунт взломали. Ещё 20 баллов!",
+    final: "Финальная проверка! 3 вопроса по 20 баллов — и максимум 100 баллов у тебя в кармане!",
+    bonus: "А теперь бонус-игра «Поймай фишинг»! Я буду показывать сообщения, а ты угадывай: фишинг или безопасно. За каждый правильный ответ — 5 бонусных баллов!"
+  }
+};
+
+const messageScenarios = {
+  0: {
+    0: {
+      chat: { name: "Входящие", status: "2 новых сообщения", avatar: "💬", avatarClass: "" },
+      messages: [
+        {
+          avatar: "🏫", avatarClass: "school", sender: "Марина (староста)",
+          html: `Ребята, срочно! 🚨 «Проголосуйте за наш класс по ссылке! За каждый голос — <span class="prize">1000 рублей</span>. Введите номер карты, чтобы получить деньги».`,
+          link: { icon: "🔗", title: "Голосуй за класс — получи приз!", url: "http://school-vote-prize.xyz/click?id=9b" },
+          time: "14:02"
+        },
+        {
+          avatar: "🎮", avatarClass: "roblox", sender: "FreeRobux_Admin",
+          html: `Хочешь <span class="prize">10 000 Robux бесплатно</span>? 🎁 Перейди по ссылке и введи логин с паролем — бонус придёт сразу.`,
+          link: { icon: "🎁", title: "Robux Generator — instant", url: "http://robux-free-generator.top/login" },
+          time: "16:47"
+        }
+      ],
+      task: "detectiveSignals"
+    },
+    1: {
+      chat: { name: "Telegram · «Служба поддержки»", status: "аккаунт без фото · только что", avatar: "⚠️", avatarClass: "telegram" },
+      messages: [
+        {
+          avatar: "⚠️", avatarClass: "telegram", sender: "Support_Admin",
+          html: `Чтобы аккаунт не заблокировали, <span class="urgent">немедленно</span> назови код из SMS. 🔐 Никому не говори, это «секретная проверка». <span class="code-chip">Код из SMS: _ _ _ _</span>`,
+          time: "19:03"
+        },
+        {
+          avatar: "🤖", avatarClass: "telegram", sender: "Support_Bot",
+          html: `<span class="urgent">Аккаунт заблокируют через 2 часа.</span> ⏳ Срочно отправь код из SMS для подтверждения личности: <span class="code-chip">XXXX-XX</span>`,
+          time: "19:07"
+        }
+      ],
+      task: "chooseActionsNoLink"
+    }
+  },
+  1: {
+    0: {
+      chat: { name: "Школьный чат «9Б»", status: "новый участник · сегодня", avatar: "🏫", avatarClass: "school" },
+      messages: [
+        {
+          avatar: "🏫", avatarClass: "school", sender: "Завуч (новый аккаунт)",
+          html: `<span class="urgent">Срочно!</span> Проголосуйте за класс по этой ссылке! 🗳️ Чтобы подтвердить участие, отправьте код из SMS.`,
+          link: { icon: "🔗", title: "Голосование за класс", url: "http://school-vote-fast.click/9b" },
+          time: "09:15"
+        },
+        {
+          avatar: "🏫", avatarClass: "school", sender: "Завуч (новый аккаунт)",
+          html: `Ребята, ну что? Уже проголосовали? Напоминаю: <span class="urgent">код из SMS нужно отправить срочно!</span>`,
+          time: "09:21"
+        }
+      ],
+      task: "safeActionsPlusReason"
+    },
+    1: {
+      chat: { name: "Школьный чат «9Б»", status: "сообщение от одноклассника", avatar: "🧑", avatarClass: "school" },
+      messages: [
+        {
+          avatar: "🧑", avatarClass: "school", sender: "Дима",
+          html: `Помогите классу выиграть! 🔗 Откройте сайт, введите данные и проголосуйте — нам очень нужна победа!`,
+          link: { icon: "🏆", title: "Голосование за класс", url: "http://class-win-vote.site/9b" },
+          time: "11:20"
+        },
+        {
+          avatar: "🧑", avatarClass: "school", sender: "Дима",
+          html: `Ну вы где? 😅 Там реально легко: вводишь логин, пароль и всё. <span class="prize">Голосуй скорее!</span>`,
+          time: "11:25"
+        }
+      ],
+      task: "replyChoice"
+    }
+  }
+};
+
+let group = 0, stage = 0, passed = [false, false, false, false, false];
+let score = 0, stagePoints = [0, 0, 0, 0, 0];
+let bonusScore = 0, bonusIndex = 0, bonusCorrect = 0;
+let msgIndex = 0, taskRevealed = false;
+let certName = "";
+
+/* === Переход от теории к выбору группы === */
+function goToGroupChoice() {
+  document.getElementById("theory").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  document.getElementById("home").scrollIntoView({behavior:"smooth"});
+}
+
+function startGame(which) {
+  group = which; stage = 0;
+  passed = [false, false, false, false, false];
+  stagePoints = [0, 0, 0, 0, 0];
+  score = 0; bonusScore = 0; bonusIndex = 0; bonusCorrect = 0;
+  msgIndex = 0; taskRevealed = false;
+  document.getElementById("theory").classList.add("hidden");
+  document.getElementById("home").classList.add("hidden");
+  document.getElementById("game").classList.remove("hidden");
+  document.getElementById("groupTitle").textContent = which === 0
+    ? "🔎 Группа 1 — Кибер-детектив"
+    : "🛡️ Группа 2 — Защитник своего класса в сети";
+  render();
+  document.getElementById("game").scrollIntoView({behavior:"smooth"});
+}
+function goHome() {
+  document.getElementById("game").classList.add("hidden");
+  document.getElementById("home").classList.remove("hidden");
+  document.getElementById("home").scrollIntoView({behavior:"smooth"});
+}
+function restart() {
+  stage = 0; passed = [false, false, false, false, false];
+  stagePoints = [0, 0, 0, 0, 0]; score = 0;
+  bonusScore = 0; bonusIndex = 0; bonusCorrect = 0;
+  msgIndex = 0; taskRevealed = false;
+  render();
+}
+function goStage(delta) {
+  if (delta > 0 && !passed[stage] && stage < 4) return;
+  stage = Math.max(0, Math.min(4, stage + delta));
+  msgIndex = 0; taskRevealed = false;
+  render();
+}
+function addPoints(pts, stageIdx) {
+  if (pts <= 0) return;
+  score += pts;
+  stagePoints[stageIdx] = (stagePoints[stageIdx] || 0) + pts;
+  updateScoreChip();
+}
+function updateScoreChip() {
+  const el = document.getElementById("scoreChip");
+  if (el) {
+    const bonusText = bonusScore > 0 ? ` (+${bonusScore} бонус)` : "";
+    el.textContent = `🪙 ${score} / 100${bonusText}`;
+  }
+}
+function updateProgress() {
+  document.getElementById("stageLabel").textContent = `Этап ${stage + 1} из 5`;
+  const done = passed.filter(Boolean).length;
+  document.getElementById("progressLabel").textContent = done === 5 ? "Квест пройден!" : `${Math.round((done/5)*100)}%`;
+  document.getElementById("progressBar").style.width = `${done/5*100}%`;
+  document.getElementById("steps").innerHTML = stages[group].map((s,i) =>
+    `<div class="step-dot ${i===stage?"active":""} ${passed[i]?"done":""}"><b>${passed[i]?"✓":i+1}</b>${s}</div>`
+  ).join("");
+  document.getElementById("backBtn").disabled = stage === 0;
+  const isLast = stage === 4;
+  document.getElementById("nextBtn").disabled = isLast ? false : !passed[stage];
+  document.getElementById("nextBtn").textContent = isLast ? "К результатам →" : "Далее →";
+  updateScoreChip();
+}
+function render() {
+  updateProgress();
+  const host = document.getElementById("stageContent");
+  if (stage === 0) renderMessengerStage(host, 0);
+  else if (stage === 1) renderMessengerStage(host, 1);
+  else if (stage === 2) renderFinalCheck(host);
+  else if (stage === 3) renderBonusGame(host);
+  else renderResults(host);
+}
+function feedback(id, ok, text) {
+  const el = document.getElementById(id);
+  if (!el) return;
+  el.className = "feedback " + (ok ? "good" : "bad");
+  el.textContent = text;
+}
+
+function helperHtml(char, text) {
+  return `
+    <div class="hero-helper">
+      <div class="char ${char.cls}">${char.emoji}</div>
+      <div class="bubble">
+        <span class="char-name">${char.name}:</span>
+        ${text}
+      </div>
+    </div>`;
+}
+
+function renderMessengerStage(host, scenarioIndex) {
+  const scenario = messageScenarios[group][scenarioIndex];
+  const ch = characters[group];
+  const intro = scenarioIndex === 0 ? ch.intro : ch.task2;
+  host.innerHTML = `
+    <div class="messenger">
+      <div class="chat-screen">
+        <div class="chat-screen-head">
+          <div class="avatar ${scenario.chat.avatarClass}">${scenario.chat.avatar}</div>
+          <div class="meta">
+            <div class="name">${scenario.chat.name}</div>
+            <div class="status">${scenario.chat.status}</div>
+          </div>
+        </div>
+        <div class="chat-feed" id="chatFeed"></div>
+        <div class="chat-continue" id="chatContinue"></div>
+      </div>
+      <aside class="task-side" id="taskSide">
+        ${helperHtml(ch, intro)}
+        <div class="panel">
+          <h3>📋 Задание</h3>
+          <p class="small">Прочитай сообщения слева. Задание появится здесь, когда все сообщения будут просмотрены.</p>
+        </div>
+      </aside>
+    </div>`;
+  msgIndex = 0; taskRevealed = false;
+  showNextMessage(scenario);
+}
+
+function messageHtml(m) {
+  const link = m.link ? `
+    <div class="link-preview">
+      <span class="lp-icon">${m.link.icon}</span>
+      <div>
+        <div class="lp-title">${m.link.title}</div>
+        <div class="lp-url">${m.link.url}</div>
+      </div>
+    </div>` : "";
+  return `
+    <div class="msg-row">
+      <div class="msg-avatar ${m.avatarClass || ""}">${m.avatar}</div>
+      <div class="msg-bubble">
+        <span class="sender">${m.sender}</span>
+        ${m.html}
+        ${link}
+        <span class="time">${m.time}</span>
+      </div>
+    </div>`;
+}
+
+function showNextMessage(scenario) {
+  const feed = document.getElementById("chatFeed");
+  const cont = document.getElementById("chatContinue");
+  if (!feed || !cont) return;
+  if (msgIndex < scenario.messages.length) {
+    const m = scenario.messages[msgIndex];
+    feed.insertAdjacentHTML("beforeend", messageHtml(m));
+    msgIndex++;
+    const remaining = scenario.messages.length - msgIndex;
+    cont.innerHTML = `<button class="btn" onclick="continueMessages()">${remaining > 0 ? "Продолжить →" : "Перейти к заданию →"}</button>`;
+  } else {
+    cont.innerHTML = "";
+    revealTask(scenario);
+  }
+}
+function continueMessages() {
+  const scenario = messageScenarios[group][stage];
+  showNextMessage(scenario);
+}
+
+function revealTask(scenario) {
+  if (taskRevealed) return;
+  taskRevealed = true;
+  const side = document.getElementById("taskSide");
+  if (!side) return;
+  const ch = characters[group];
+  const helperText = stage === 0 ? ch.task1 : ch.task2;
+  side.innerHTML = helperHtml(ch, helperText) + taskHtml(scenario.task);
+}
+
+function taskHtml(type) {
+  if (type === "detectiveSignals") {
+    return `
+      <div class="panel">
+        <h3>🔍 Найди признаки обмана</h3>
+        <p class="small">Отметь все признаки, которые встречаются в этих сообщениях.</p>
+        <div class="options">${detectiveSignals.map((x,i)=>`<label class="option"><input type="checkbox" class="signal" value="${i}"><span>${x}</span></label>`).join("")}</div>
+        <button class="btn" onclick="checkDetectiveSignals()">Проверить</button>
+        <div id="signalFeedback" class="feedback" role="status"></div>
+        <div class="answer-box">
+          <p>Почему нельзя доверять ссылке только потому, что она в школьном чате?</p>
+          <div class="answer-row"><input id="reason" maxlength="240" placeholder="Напиши короткий вывод…" aria-label="Твой вывод"><button class="btn" onclick="checkReason()">Проверить вывод</button></div>
+          <div id="reasonFeedback" class="feedback" role="status"></div>
+        </div>
+      </div>`;
+  }
+  if (type === "chooseActionsNoLink") {
+    return `
+      <div class="panel">
+        <h3>✅ Что делать с этим сообщением?</h3>
+        <p class="small">Выбери все безопасные действия. Не отмечай опасные. В этих сообщениях нет ссылок — подумай, какие действия подходят.</p>
+        <div class="options">
+          ${actionsNoLinkSafe.map((x,i)=>`<label class="option"><input type="checkbox" class="safe" value="${i}"><span>${x}</span></label>`).join("")}
+          ${actionsNoLinkUnsafe.map((x,i)=>`<label class="option"><input type="checkbox" class="unsafe" value="${i}"><span>${x}</span></label>`).join("")}
+        </div>
+        <button class="btn" onclick="checkChooseActionsNoLink()">Проверить выбор</button>
+        <div id="actionsFeedback" class="feedback" role="status"></div>
+      </div>`;
+  }
+  if (type === "safeActionsPlusReason") {
+    return `
+      <div class="panel">
+        <h3>✅ Выбери безопасные действия</h3>
+        <p class="small">Отметь только то, что действительно защитит класс.</p>
+        <div class="options">
+          ${groupSafeActions.map((x,i)=>`<label class="option"><input type="checkbox" class="safe" value="${i}"><span>${x}</span></label>`).join("")}
+          ${groupUnsafeActions.map((x,i)=>`<label class="option"><input type="checkbox" class="unsafe" value="${i}"><span>${x}</span></label>`).join("")}
+        </div>
+        <button class="btn" onclick="checkDefender1()">Проверить выбор</button>
+        <div id="def1Feedback" class="feedback" role="status"></div>
+        <div class="answer-box">
+          <p>Почему опасно отправлять код из SMS даже «завучу»?</p>
+          <div class="answer-row"><input id="reason2" maxlength="240" placeholder="Напиши короткий вывод…" aria-label="Твой вывод"><button class="btn" onclick="checkReason2()">Проверить вывод</button></div>
+          <div id="reason2Feedback" class="feedback" role="status"></div>
+        </div>
+      </div>`;
+  }
+  if (type === "replyChoice") {
+    return `
+      <div class="panel">
+        <h3>💬 Как ответить однокласснику?</h3>
+        <p class="small">Выбери один самый безопасный вариант.</p>
+        <div class="options">
+          <label class="option"><input type="radio" name="reply" value="bad"><span>Переслать ссылку всем и попросить срочно проголосовать.</span></label>
+          <label class="option"><input type="radio" name="reply" value="good"><span>Не открывать ссылку; связаться с одноклассником известным способом и сообщить учителю.</span></label>
+          <label class="option"><input type="radio" name="reply" value="bad"><span>Написать отправителю и попросить прислать пароль для проверки.</span></label>
+        </div>
+        <button class="btn" onclick="checkReply()">Проверить ответ</button>
+        <div id="replyFeedback" class="feedback" role="status"></div>
+        <div class="answer-box">
+          <p>Что сделать, если аккаунт одноклассника действительно взломали?</p>
+          <div class="answer-row"><input id="reason3" maxlength="240" placeholder="Напиши короткий вывод…" aria-label="Твой вывод"><button class="btn" onclick="checkReason3()">Проверить вывод</button></div>
+          <div id="reason3Feedback" class="feedback" role="status"></div>
+        </div>
+      </div>`;
+  }
+  return "";
+}
+
+function checkDetectiveSignals() {
+  const chosen = [...document.querySelectorAll('.signal:checked')].map(x=>+x.value).sort();
+  const correct = [0,1,2,3];
+  const ok = chosen.length === correct.length && chosen.every((v,i)=>v===correct[i]);
+  feedback("signalFeedback", ok, ok
+    ? "Отлично! В сообщениях есть признаки обмана: приманка, опасный запрос, ссылка и срочность."
+    : "Пока не всё найдено. Подумай: какие обещания, запросы данных, ссылки и способы давления повторяются?");
+  if (ok && !passed[0]) { addPoints(10, 0); maybePassDetective1(); }
+}
+function checkReason() {
+  const value = document.getElementById("reason").value.trim();
+  if (!value) { feedback("reasonFeedback", false, "Напиши хотя бы одну мысль."); return; }
+  feedback("reasonFeedback", true, "Верно: сообщение в знакомом чате ещё не доказывает, что отправитель и ссылка безопасны. Проверь источник и покажи взрослому.");
+  if (!passed[0] && document.getElementById("reasonFeedback").classList.contains("good")) addPoints(10, 0);
+  maybePassDetective1();
+}
+function maybePassDetective1() {
+  const signals = document.getElementById("signalFeedback")?.classList.contains("good");
+  const reason = document.getElementById("reasonFeedback")?.classList.contains("good");
+  if (signals && reason) { passed[0] = true; updateProgress(); }
+}
+function checkChooseActionsNoLink() {
+  const safe = document.querySelectorAll(".safe:checked").length;
+  const unsafe = document.querySelectorAll(".unsafe:checked").length;
+  const ok = safe === actionsNoLinkSafe.length && unsafe === 0;
+  feedback("actionsFeedback", ok, ok
+    ? "Верно! Не отвечай на сообщение, не сообщай код, не пересылай его и обратись за помощью."
+    : "Выбери все безопасные действия (их три) и не отмечай опасные варианты.");
+  if (ok && !passed[1]) { addPoints(20, 1); passed[1] = true; updateProgress(); }
+}
+function checkDefender1() {
+  const safe = document.querySelectorAll(".safe:checked").length;
+  const unsafe = document.querySelectorAll(".unsafe:checked").length;
+  const ok = safe === groupSafeActions.length && unsafe === 0;
+  feedback("def1Feedback", ok, ok
+    ? "Верно! Не переходи по ссылке, не пересылай её и проверь отправителя через взрослого или официальный канал."
+    : "Выбери все безопасные действия (их четыре) и не отмечай опасные.");
+  if (ok && !passed[0]) { addPoints(10, 0); maybePassDefender1(); }
+}
+function checkReason2() {
+  const value = document.getElementById("reason2").value.trim();
+  if (!value) { feedback("reason2Feedback", false, "Напиши хотя бы одну мысль."); return; }
+  feedback("reason2Feedback", true, "Верно: код из SMS — ключ от аккаунта. Настоящий завуч никогда не попросит его прислать.");
+  if (!passed[0] && document.getElementById("reason2Feedback").classList.contains("good")) addPoints(10, 0);
+  maybePassDefender1();
+}
+function maybePassDefender1() {
+  const actions = document.getElementById("def1Feedback")?.classList.contains("good");
+  const reason = document.getElementById("reason2Feedback")?.classList.contains("good");
+  if (actions && reason) { passed[0] = true; updateProgress(); }
+}
+function checkReply() {
+  const value = document.querySelector('input[name="reply"]:checked')?.value;
+  if (!value) { feedback("replyFeedback", false, "Выбери один вариант."); return; }
+  const ok = value === "good";
+  feedback("replyFeedback", ok, ok
+    ? "Верно. Проверь ситуацию по известному каналу и предупреди учителя, не распространяя ссылку."
+    : "Так можно распространить обман или раскрыть данные. Выбери безопасный вариант.");
+  if (ok && !passed[1]) { addPoints(10, 1); maybePassDefender2(); }
+}
+function checkReason3() {
+  const value = document.getElementById("reason3").value.trim();
+  if (!value) { feedback("reason3Feedback", false, "Напиши хотя бы одну мысль."); return; }
+  feedback("reason3Feedback", true, "Верно: вместе со взрослым сменить пароль и включить двухфакторную защиту, а также предупредить друзей.");
+  if (!passed[1] && document.getElementById("reason3Feedback").classList.contains("good")) addPoints(10, 1);
+  maybePassDefender2();
+}
+function maybePassDefender2() {
+  const reply = document.getElementById("replyFeedback")?.classList.contains("good");
+  const reason = document.getElementById("reason3Feedback")?.classList.contains("good");
+  if (reply && reason) { passed[1] = true; updateProgress(); }
+}
+
+function renderFinalCheck(host) {
+  const ch = characters[group];
+  const questions = finalQuestionsByGroup[group];
+  host.innerHTML = `
+  ${helperHtml(ch, ch.final)}
+  <div class="content-grid">
+    <section class="panel">
+      <h3>🧠 Финальная проверка знаний</h3>
+      <p class="small">Ответь на три вопроса. За каждый верный ответ — 20 баллов (максимум 60).</p>
+      ${questions.map((item, qi) => `
+        <div class="final-q" style="margin:14px 0;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0c3238;">
+          <p style="margin:0 0 8px;font-weight:700;">${qi+1}. ${item.q}</p>
+          <div class="options">
+            ${item.options.map((opt, oi) => `
+              <label class="option">
+                <input type="radio" name="final_${qi}" value="${oi}">
+                <span>${opt}</span>
+              </label>`).join("")}
+          </div>
+        </div>
+      `).join("")}
+      <button class="btn" onclick="checkFinal()">Проверить ответы</button>
+      <div id="finalFeedback" class="feedback" role="status"></div>
+    </section>
+    <section class="panel">
+      <h3>📊 Твой прогресс</h3>
+      <p class="small">Баллы начисляются за каждое верное действие. В конце ты получишь сертификат.</p>
+      <div class="result-list" id="finalScoreList"></div>
+    </section>
+  </div>`;
+  renderFinalScoreList();
+}
+function renderFinalScoreList() {
+  const el = document.getElementById("finalScoreList");
+  if (!el) return;
+  const labels = group === 0
+    ? ["Этап 1 — признаки обмана", "Этап 2 — безопасные действия", "Этап 3 — финальная проверка"]
+    : ["Этап 1 — действия и вывод", "Этап 2 — ответ и вывод", "Этап 3 — финальная проверка"];
+  el.innerHTML = labels.map((l,i) =>
+    `<div class="result-row"><span>${l}</span><b>${stagePoints[i] || 0} б.</b></div>`
+  ).join("") + `<div class="result-row" style="background:#0b573f;"><span>Всего</span><b>${score} / 100 б.</b></div>`;
+}
+function checkFinal() {
+  const questions = finalQuestionsByGroup[group];
+  let correctCount = 0;
+  questions.forEach((item, qi) => {
+    const sel = document.querySelector(`input[name="final_${qi}"]:checked`);
+    if (sel && +sel.value === item.correct) correctCount++;
+  });
+  const allAnswered = questions.every((_, qi) => document.querySelector(`input[name="final_${qi}"]:checked`));
+  if (!allAnswered) { feedback("finalFeedback", false, "Ответь на все три вопроса."); return; }
+  const ok = correctCount === questions.length;
+  feedback("finalFeedback", ok,
+    ok ? "Отлично! Все ответы верные. Ты готов защищать класс от фишинга."
+       : `Верно ${correctCount} из ${questions.length}. Посмотри памятку в конце и попробуй ещё раз.`);
+  if (ok && !passed[2]) {
+    addPoints(correctCount * 20, 2);
+    passed[2] = true;
+    renderFinalScoreList();
+    updateProgress();
+  }
+}
+
+function renderBonusGame(host) {
+  const ch = characters[group];
+  bonusIndex = 0; bonusCorrect = 0; bonusScore = 0;
+  host.innerHTML = `
+  ${helperHtml(ch, ch.bonus)}
+  <section class="panel bonus-game">
+    <h3>🎮 Бонус-игра «Поймай фишинг»</h3>
+    <p class="small">Смотри на сообщение и выбирай: это фишинг или безопасное сообщение. За каждый правильный ответ — 5 бонусных баллов. Бонус не входит в 100 основных баллов.</p>
+    <div class="bonus-card" id="bonusCard">
+      <div class="bonus-progress" id="bonusProgress"></div>
+      <div class="bonus-msg" id="bonusMsg"></div>
+      <div class="bonus-actions" id="bonusActions"></div>
+      <div class="bonus-result" id="bonusResult"></div>
+    </div>
+  </section>`;
+  showBonusItem();
+}
+function showBonusItem() {
+  const items = bonusItemsByGroup[group];
+  const progress = document.getElementById("bonusProgress");
+  const msg = document.getElementById("bonusMsg");
+  const actions = document.getElementById("bonusActions");
+  const result = document.getElementById("bonusResult");
+  if (!progress || !msg || !actions) return;
+  if (bonusIndex >= items.length) {
+    progress.textContent = "";
+    msg.textContent = "";
+    actions.innerHTML = "";
+    result.innerHTML = `Игра завершена! Правильных ответов: ${bonusCorrect} из ${items.length}. Бонусных баллов: +${bonusScore}.`;
+    passed[3] = true;
+    updateProgress();
+    return;
+  }
+  const item = items[bonusIndex];
+  progress.textContent = `Сообщение ${bonusIndex + 1} из ${items.length}`;
+  msg.textContent = item.text;
+  result.textContent = "";
+  actions.innerHTML = `
+    <button class="btn phish" onclick="answerBonus(true)">🚨 Фишинг</button>
+    <button class="btn safe" onclick="answerBonus(false)">✅ Безопасно</button>`;
+}
+function answerBonus(userSaysPhish) {
+  const items = bonusItemsByGroup[group];
+  const item = items[bonusIndex];
+  const result = document.getElementById("bonusResult");
+  const isCorrect = userSaysPhish === item.phish;
+  if (isCorrect) {
+    bonusCorrect++;
+    bonusScore += 5;
+    result.innerHTML = `<span style="color:#2ee6a0;">Верно! +5 бонусных баллов.</span>`;
+  } else {
+    result.innerHTML = `<span style="color:#ff7a8a;">Неверно. ${item.phish ? "Это фишинг." : "Это безопасное сообщение."}</span>`;
+  }
+  updateScoreChip();
+  bonusIndex++;
+  setTimeout(showBonusItem, 1200);
+}
+
+function renderResults(host) {
+  host.innerHTML = `
+  <section class="panel complete">
+    <div class="big" aria-hidden="true">🏆</div>
+    <h3>Квест завершён!</h3>
+    <p class="small">Ты прошёл все этапы и заработал баллы.</p>
+    <div class="results-grid" style="margin-top:16px;text-align:left;">
+      <div class="result-card">
+        <div class="result-big">${score} / 100</div>
+        <div class="result-label">основных баллов</div>
+        <div class="result-list">
+          <div class="result-row"><span>Этап 1</span><b>${stagePoints[0] || 0} б.</b></div>
+          <div class="result-row"><span>Этап 2</span><b>${stagePoints[1] || 0} б.</b></div>
+          <div class="result-row"><span>Этап 3</span><b>${stagePoints[2] || 0} б.</b></div>
+          <div class="result-row" style="background:#0b573f;"><span>Основные</span><b>${score} б.</b></div>
+          <div class="result-row" style="background:#0c3a3e;"><span>Бонус-игра</span><b>+${bonusScore} б.</b></div>
+          <div class="result-row" style="background:#0b573f;"><span>Итого с бонусом</span><b>${score + bonusScore} б.</b></div>
+        </div>
+      </div>
+      <div class="result-card">
+        <h3 style="margin-top:0;">🎓 Сертификат</h3>
+        <p class="small">Впиши имя и скачай сертификат участника.</p>
+        <div class="cert-form">
+          <input id="certNameInput" maxlength="40" placeholder="Твоё имя и фамилия" aria-label="Имя для сертификата">
+          <button class="btn purple" onclick="drawCertificate()">Показать сертификат</button>
+          <button class="btn" id="downloadCertBtn" onclick="downloadCertificate()" disabled>⬇ Скачать PNG</button>
+        </div>
+        <div class="cert-preview"><canvas id="certCanvas" width="1000" height="700"></canvas></div>
+      </div>
+    </div>
+    <h3 style="margin-top:22px;">📋 Памятка класса</h3>
+    <ol class="memo">${memoRules.map(x=>`<li>${x}</li>`).join("")}</ol>
+    <button class="btn purple" style="margin-top:16px;" onclick="restart()">Пройти сценарий ещё раз</button>
+  </section>`;
+  drawCertificate();
+  passed[4] = true;
+  updateProgress();
+}
+
+function drawCertificate() {
+  const canvas = document.getElementById("certCanvas");
+  if (!canvas) return;
+  const input = document.getElementById("certNameInput");
+  const name = (input?.value || "").trim() || "Участник квеста";
+  certName = name;
+  const ctx = canvas.getContext("2d");
+  const W = canvas.width, H = canvas.height;
+
+  const bg = ctx.createLinearGradient(0, 0, W, H);
+  bg.addColorStop(0, "#06222a");
+  bg.addColorStop(0.5, "#0a3a3e");
+  bg.addColorStop(1, "#0b3a2e");
+  ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
+
+  ctx.save();
+  ctx.globalAlpha = 0.12;
+  ctx.fillStyle = "#1fe0c8";
+  ctx.beginPath(); ctx.arc(120, 120, 200, 0, Math.PI*2); ctx.fill();
+  ctx.fillStyle = "#2ee6a0";
+  ctx.beginPath(); ctx.arc(W-120, H-120, 240, 0, Math.PI*2); ctx.fill();
+  ctx.restore();
+
+  ctx.save();
+  ctx.globalAlpha = 0.5;
+  ctx.fillStyle = "#7fffe6";
+  const stars = [[90,90],[W-90,90],[90,H-90],[W-90,H-90],[W/2,60],[W/2,H-60]];
+  stars.forEach(([x,y]) => drawStar(ctx, x, y, 5, 8, 4));
+  ctx.restore();
+
+  ctx.strokeStyle = "#1fe0c8"; ctx.lineWidth = 10;
+  ctx.strokeRect(20, 20, W-40, H-40);
+  ctx.strokeStyle = "#2ee6a0"; ctx.lineWidth = 3;
+  ctx.strokeRect(36, 36, W-72, H-72);
+  ctx.strokeStyle = "#7c5cff"; ctx.lineWidth = 2;
+  ctx.setLineDash([8, 6]);
+  ctx.strokeRect(48, 48, W-96, H-96);
+  ctx.setLineDash([]);
+
+  drawRibbon(ctx, 20, 20, 1, 1);
+  drawRibbon(ctx, W-20, 20, -1, 1);
+  drawRibbon(ctx, 20, H-20, 1, -1);
+  drawRibbon(ctx, W-20, H-20, -1, -1);
+
+  drawMedal(ctx, W/2, 130);
+
+  ctx.textAlign = "center";
+  ctx.fillStyle = "#eafff9";
+  ctx.font = "900 46px system-ui, sans-serif";
+  ctx.fillText("СЕРТИФИКАТ", W/2, 230);
+  ctx.fillStyle = "#1fe0c8";
+  ctx.font = "700 24px system-ui, sans-serif";
+  ctx.fillText("участника кибер-квеста «Поймай обман»", W/2, 265);
+
+  ctx.fillStyle = "#9fc9c2";
+  ctx.font = "20px system-ui, sans-serif";
+  ctx.fillText("Настоящим подтверждается, что", W/2, 320);
+  ctx.fillStyle = "#ffffff";
+  ctx.font = "900 54px system-ui, sans-serif";
+  ctx.fillText(name, W/2, 385);
+
+  ctx.strokeStyle = "#2ee6a0"; ctx.lineWidth = 3;
+  ctx.beginPath();
+  const textW = ctx.measureText(name).width;
+  ctx.moveTo(W/2 - textW/2 - 10, 400);
+  ctx.lineTo(W/2 + textW/2 + 10, 400);
+  ctx.stroke();
+
+  ctx.fillStyle = "#9fc9c2";
+  ctx.font = "20px system-ui, sans-serif";
+  ctx.fillText("успешно прошёл(ла) все этапы и набрал(а)", W/2, 445);
+
+  ctx.fillStyle = "#2ee6a0";
+  ctx.font = "900 44px system-ui, sans-serif";
+  ctx.fillText(`${score} / 100 баллов`, W/2, 505);
+
+  ctx.fillStyle = "#9fc9c2";
+  ctx.font = "18px system-ui, sans-serif";
+  ctx.fillText(group === 0 ? "Сценарий: Кибер-детектив · Напарник: Кибер-Кот 🐱" : "Сценарий: Защитник класса · Напарник: Щит-Ёжик 🦔", W/2, 560);
+
+  ctx.fillStyle = "#7fb5ad";
+  ctx.font = "16px system-ui, sans-serif";
+  ctx.fillText(new Date().toLocaleDateString("ru-RU"), W/2, 600);
+  ctx.fillText("Кибер-квест «Поймай обман»", W/2, 625);
+
+  drawShield(ctx, W/2, 665);
+
+  const btn = document.getElementById("downloadCertBtn");
+  if (btn) btn.disabled = false;
+}
+
+function drawStar(ctx, cx, cy, spikes, outerR, innerR) {
+  let rot = Math.PI / 2 * 3;
+  let x = cx, y = cy;
+  const step = Math.PI / spikes;
+  ctx.beginPath();
+  ctx.moveTo(cx, cy - outerR);
+  for (let i = 0; i < spikes; i++) {
+    x = cx + Math.cos(rot) * outerR;
+    y = cy + Math.sin(rot) * outerR;
+    ctx.lineTo(x, y);
+    rot += step;
+    x = cx + Math.cos(rot) * innerR;
+    y = cy + Math.sin(rot) * innerR;
+    ctx.lineTo(x, y);
+    rot += step;
+  }
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawRibbon(ctx, x, y, sx, sy) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.scale(sx, sy);
+  ctx.fillStyle = "#1fe0c8";
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(70, 0); ctx.lineTo(50, 20); ctx.lineTo(70, 40);
+  ctx.lineTo(0, 40); ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = "#2ee6a0";
+  ctx.beginPath();
+  ctx.moveTo(0, 0); ctx.lineTo(25, 0); ctx.lineTo(25, 40); ctx.lineTo(0, 40); ctx.closePath();
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawMedal(ctx, cx, cy) {
+  ctx.fillStyle = "#7c5cff";
+  ctx.beginPath();
+  ctx.moveTo(cx - 30, cy - 40); ctx.lineTo(cx - 10, cy - 40);
+  ctx.lineTo(cx - 20, cy + 10); ctx.lineTo(cx - 40, cy + 10);
+  ctx.closePath(); ctx.fill();
+  ctx.beginPath();
+  ctx.moveTo(cx + 30, cy - 40); ctx.lineTo(cx + 10, cy - 40);
+  ctx.lineTo(cx + 20, cy + 10); ctx.lineTo(cx + 40, cy + 10);
+  ctx.closePath(); ctx.fill();
+
+  const g = ctx.createRadialGradient(cx-10, cy-10, 5, cx, cy, 45);
+  g.addColorStop(0, "#ffe066");
+  g.addColorStop(0.6, "#f5b800");
+  g.addColorStop(1, "#b8860b");
+  ctx.fillStyle = g;
+  ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI*2); ctx.fill();
+  ctx.strokeStyle = "#fff3b0"; ctx.lineWidth = 4;
+  ctx.beginPath(); ctx.arc(cx, cy, 40, 0, Math.PI*2); ctx.stroke();
+
+  ctx.fillStyle = "#7a4f00";
+  drawStar(ctx, cx, cy, 5, 20, 9);
+
+  ctx.fillStyle = "rgba(255,255,255,0.5)";
+  ctx.beginPath(); ctx.arc(cx-12, cy-14, 8, 0, Math.PI*2); ctx.fill();
+}
+
+function drawShield(ctx, cx, cy) {
+  ctx.save();
+  ctx.translate(cx, cy);
+  const g = ctx.createLinearGradient(-30, -30, 30, 30);
+  g.addColorStop(0, "#1fe0c8");
+  g.addColorStop(1, "#0a8f7a");
+  ctx.fillStyle = g;
+  ctx.beginPath();
+  ctx.moveTo(0, -30);
+  ctx.lineTo(28, -18);
+  ctx.lineTo(28, 8);
+  ctx.quadraticCurveTo(28, 26, 0, 34);
+  ctx.quadraticCurveTo(-28, 26, -28, 8);
+  ctx.lineTo(-28, -18);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = "#eafff9"; ctx.lineWidth = 2.5; ctx.stroke();
+  ctx.strokeStyle = "#06222a"; ctx.lineWidth = 4; ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-10, 2); ctx.lineTo(-2, 12); ctx.lineTo(14, -10);
+  ctx.stroke();
+  ctx.restore();
+}
+
+function downloadCertificate() {
+  const canvas = document.getElementById("certCanvas");
+  if (!canvas) return;
+  const link = document.createElement("a");
+  link.download = `certificate_${(certName || "participant").replace(/\s+/g,"_")}.png`;
+  link.href = canvas.toDataURL("image/png");
+  link.click();
+}
+</script>
+</body>
+</html>
